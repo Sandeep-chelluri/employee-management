@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}Employee Details - HRMS Portal{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Employee Details</h1>
+            <p class="page-subtitle">{{ employee.get_full_name|default:employee.username }}</p>
+        </div>
+        {% if can_edit %}
+        <div>
+            <a href="{% url 'employee_update' employee.pk %}" class="btn btn-primary btn-3d">Edit</a>
+            {% if user.is_hr %}
+            <a href="{% url 'employee_list' %}" class="btn btn-outline">Back to List</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="detail-grid">
+        <div class="detail-card detail-card-3d">
+            <div class="detail-header">
+                <div class="detail-avatar">
+                    {% if employee.profile_picture %}
+                    <img src="{{ employee.profile_picture.url }}" alt="{{ employee.get_full_name }}">
+                    {% else %}
+                    <div class="avatar-placeholder">{{ employee.first_name|first|default:employee.username|first|upper }}</div>
+                    {% endif %}
+                </div>
+                <div>
+                    <h2>{{ employee.get_full_name|default:employee.username }}</h2>
+                    <p class="detail-subtitle">{{ employee.position|default:"Employee" }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-card detail-card-3d">
+            <h3>Personal Information</h3>
+            <div class="detail-info">
+                <div class="info-item">
+                    <span class="info-label">Employee ID:</span>
+                    <span class="info-value">{{ employee.employee_id }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Username:</span>
+                    <span class="info-value">{{ employee.username }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Email:</span>
+                    <span class="info-value">{{ employee.email }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Phone:</span>
+                    <span class="info-value">{{ employee.phone|default:"—" }}</span>
+                </div>
+                {% if employee.address %}
+                <div class="info-item">
+                    <span class="info-label">Address:</span>
+                    <span class="info-value">{{ employee.address }}</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="detail-card detail-card-3d">
+            <h3>Employment Information</h3>
+            <div class="detail-info">
+                <div class="info-item">
+                    <span class="info-label">Role:</span>
+                    <span class="badge badge-{{ employee.role }}">{{ employee.get_role_display }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Department:</span>
+                    <span class="info-value">{{ employee.department|default:"—" }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Position:</span>
+                    <span class="info-value">{{ employee.position|default:"—" }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Status:</span>
+                    <span class="badge badge-{{ employee.status }}">{{ employee.get_status_display }}</span>
+                </div>
+                {% if employee.salary %}
+                <div class="info-item">
+                    <span class="info-label">Salary:</span>
+                    <span class="info-value">${{ employee.salary|floatformat:2 }}</span>
+                </div>
+                {% endif %}
+                {% if employee.hire_date %}
+                <div class="info-item">
+                    <span class="info-label">Hire Date:</span>
+                    <span class="info-value">{{ employee.hire_date }}</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if employee.bio %}
+        <div class="detail-card detail-card-3d full-width">
+            <h3>Bio</h3>
+            <p class="bio-text">{{ employee.bio }}</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

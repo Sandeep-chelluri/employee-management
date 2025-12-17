@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Employees - HRMS Portal{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Employee Management</h1>
+            <p class="page-subtitle">Manage all employees in the system</p>
+        </div>
+        <a href="{% url 'employee_create' %}" class="btn btn-primary btn-3d">Add New Employee</a>
+    </div>
+
+    <div class="filter-card filter-card-3d">
+        <form method="get" class="filter-form">
+            <div class="filter-group">
+                <input type="text" name="search" placeholder="Search employees..." value="{{ search_query }}" class="form-control">
+            </div>
+            <div class="filter-group">
+                <select name="role" class="form-control">
+                    <option value="">All Roles</option>
+                    {% for value, label in role_choices %}
+                    <option value="{{ value }}" {% if role_filter == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-group">
+                <select name="status" class="form-control">
+                    <option value="">All Status</option>
+                    {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-secondary btn-3d">Filter</button>
+            {% if search_query or role_filter or status_filter %}
+            <a href="{% url 'employee_list' %}" class="btn btn-outline">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Employee ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Department</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for employee in page_obj %}
+                <tr class="table-row-3d">
+                    <td>{{ employee.employee_id }}</td>
+                    <td>{{ employee.get_full_name|default:employee.username }}</td>
+                    <td>{{ employee.email }}</td>
+                    <td><span class="badge badge-{{ employee.role }}">{{ employee.get_role_display }}</span></td>
+                    <td>{{ employee.department|default:"—" }}</td>
+                    <td><span class="badge badge-{{ employee.status }}">{{ employee.get_status_display }}</span></td>
+                    <td>
+                        <div class="action-buttons">
+                            <a href="{% url 'employee_detail' employee.pk %}" class="btn-icon btn-view" title="View">👁️</a>
+                            <a href="{% url 'employee_update' employee.pk %}" class="btn-icon btn-edit" title="Edit">✏️</a>
+                            <a href="{% url 'employee_delete' employee.pk %}" class="btn-icon btn-delete" title="Delete">🗑️</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center">No employees found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if role_filter %}&role={{ role_filter }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="btn btn-outline">Previous</a>
+        {% endif %}
+        
+        <span class="page-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if role_filter %}&role={{ role_filter }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="btn btn-outline">Next</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Employee - HRMS Portal{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title">Delete Employee</h1>
+    </div>
+
+    <div class="delete-card delete-card-3d">
+        <div class="delete-warning">
+            <div class="warning-icon">⚠️</div>
+            <h2>Are you sure?</h2>
+            <p>You are about to delete the following employee:</p>
+            <div class="delete-details">
+                <strong>{{ employee.get_full_name|default:employee.username }}</strong>
+                <p>{{ employee.email }} | {{ employee.employee_id }}</p>
+            </div>
+            <p class="warning-text">This action cannot be undone.</p>
+        </div>
+
+        <form method="post" class="delete-form">
+            {% csrf_token %}
+            <div class="form-actions">
+                <button type="submit" class="btn btn-danger btn-3d">Delete Employee</button>
+                <a href="{% url 'employee_list' %}" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
